@@ -1,0 +1,141 @@
+---
+title: "Ecuaciones diferenciales"
+author: "David HO"
+format: html
+editor: visual
+---
+
+## Quarto
+
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+
+## Running Code
+
+When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+
+```{r}
+1 + 1
+```
+
+You can add options to executable code like this
+
+```{r}
+#| echo: false
+2 * 2
+```
+
+The `echo: false` option disables the printing of code (only output is displayed).
+
+ 
+
+```{r}
+install.packages("deSolve")
+library(deSolve)
+library(ggplot2)
+```
+
+Vamos a definir nuestro modelo
+
+r tasa de crecimiento
+
+k tasa de carga
+
+a Tasa de ataque
+
+e Eficacia
+
+m mortalidad
+
+x algas(presa)
+
+y Dafnias (depredador)
+
+```{r}
+modelo_lago <- function(t, state, parameters) {
+with(as.list(c(state, parameters)), {
+
+dx <- r * x * (1 - x / K) - a * x * y
+dy <- e * a * x * y - m * y
+return(list(c(dx, dy)))
+})
+}
+```
+
+Establecer parametros y condiciones
+
+```{r}
+params <- c(r = 1.2, K = 50, a = 0.1, e = 0.4, m = 0.4)
+estado_inicial <- c(x = 20, y = 5)
+tiempo <- seq(0, 100, by = 0.1)
+```
+
+RESOLUCION
+
+```{r}
+out <- as.data.frame(ode(y = estado_inicial, times = tiempo,func = modelo_lago, parms = params))
+```
+
+Visualización
+
+```{r}
+ggplot(out, aes(x = time)) +
+geom_line(aes(y = x, color = "Algas (Presa)"), size = 1) +
+geom_line(aes(y = y, color = "Dafnias (Depredador)"), size = 1) +
+labs(title = "Dinámica Estabilizada: Presa-Depredador",
+x = "Días", y = "Biomasa", color = "Especie") +
+theme_minimal()
+```
+Interpretación
+```{r}
+max_presa <- max(out$x)
+max_presa
+```
+```{r}
+summary(out)
+tiempo_pico <- out$time[which.max(out$y)]
+```
+
+Ahora vamos a crear una simulación en las que se usan pesticidas en lugar
+
+Parametros 
+```{r}
+params_impacto <- c(r = 0.5, K = 50, a = 0.02, e = 0.4, m = 0.5)
+estado_inicial <- c(x = 20, y = 5)
+tiempo <- seq(0, 100, by = 0.1)
+```
+
+Resolución 2
+```{r}
+out_impacto <- as.data.frame(ode(y=estado_inicial, times = tiempo,func = modelo_lago, parms = params_impacto))
+```
+Grafiquemos ambos escenarios 
+```{r}
+# Graficamos primero el Sano (Líneas continuas)
+plot(out$time, out$x, type="l", col="forestgreen", lwd=2,
+ylim=c(0, 60), main="Comparativa de Salud del Ecosistema",
+xlab="Días", ylab="Biomasa (Individuos)")
+lines(out$time, out$y, col="firebrick", lwd=2)
+# Añadimos el Impactado (Líneas punteadas lty=2)
+lines(out_impacto$time, out_impacto$x, col="forestgreen", lwd=2, lty=2)
+lines(out_impacto$time, out_impacto$y, col="firebrick", lwd=2, lty=2)
+# Leyendas
+legend("topright",
+legend=c("Algas (Sano)", "Dafnias (Sano)", "Algas (Impacto)", "Dafnias (Impacto)"),
+col=c("forestgreen", "firebrick", "forestgreen", "firebrick"),
+lty=c(1, 1, 2, 2), lwd=2, cex=0.8)
+```
+```{r}
+# Usamos los últimos 30 días para evitar el "caos" del inicio
+prom_sano <- mean(out$y[out$time > 70])
+prom_imp <- mean(out_impacto$y[out_impacto$time > 70])
+# 2. Fórmula de Cambio Porcentual
+perdida_porcentual <- ((prom_sano - prom_imp) / prom_sano) * 100
+# 3. Resultado final en consola
+cat("--------------------------------------------\n",
+"ANÁLISIS DE IMPACTO EN EL DEPREDADOR:\n",
+"Biomasa Promedio (Sano): ", round(prom_sano, 1), "\n",
+"Biomasa Promedio (Impacto): ", round(prom_imp, 1), "\n",
+"PÉRDIDA TOTAL DE BIOMASA: ", round(perdida_porcentual, 1), "%\n",
+"--------------------------------------------\n")
+```
+

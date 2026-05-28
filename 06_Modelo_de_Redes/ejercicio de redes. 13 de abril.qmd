@@ -1,0 +1,117 @@
+---
+title: "Ejercicio Redes"
+author: "Hernández Olvera, Trejo Espinoza"
+format: html
+editor: visual
+---
+```{r}
+install.packages("tidygraph")
+library(tidygraph)
+library(igraph)
+library(dplyr)
+install.packages("ggrepel")
+library(ggrepel)
+```
+```{r}
+install.packages("purr")
+library(purrr)
+install.packages("tidyverse")
+library(tidyverse)
+```
+#Subir base de datos
+```{r}
+library(readr)
+Lista_nodos_Macro2 <- read_csv("Lista_nodos_Macro2.csv")
+View(Lista_nodos_Macro2)
+df <- read.csv("Lista_nodos_Macro2.csv")
+```
+#visualizar los datos
+```{r}
+print(Lista_nodos_Macro2 )
+```
+#Resumen de datos
+```{r}
+summary(Lista_nodos_Macro2 )
+```
+```{r}
+frecuencias.nodos<-table(Lista_nodos_Macro2$From,Lista_nodos_Macro2$To)
+View(frecuencias.nodos)
+```
+```{r}
+frecuencias.nodos<-as.data.frame(frecuencias.nodos) #la tabla que se realizó antes se pasa a un dataframe
+```
+
+```{r}
+frecuencias.nodos<-filter(frecuencias.nodos,frequency(0) > 0) 
+```
+
+```{r}
+
+# 1. Extraemos los niveles de ambas columnas y los combinamos en un solo dataframe
+nodes <- bind_rows(
+  data.frame(nodo = levels(frecuencias.nodos$Var1)),
+  data.frame(nodo = levels(frecuencias.nodos$Var2))
+) %>% 
+  # 2. Eliminamos duplicados para quedarnos con elementos únicos
+  distinct(nodo, .keep_all = TRUE) %>% 
+  # 3. Filtramos posibles valores nulos si fuera necesario
+  drop_na(nodo) %>% 
+  # 4. Creamos el ID numérico
+  rowid_to_column("id")
+
+# Visualizar resultado
+head(nodes)
+```
+
+
+
+```{r}
+per_route <- frecuencias.nodos %>%
+
+  group_by(Var1, Var2) %>%         
+  summarise(weight = Freq) %>% 
+  ungroup()
+per_route
+
+edges <- frecuencias.nodos %>% 
+  left_join(nodes, by = c("Var1" = "nodo")) 
+colnames(edges)[4]<-"from"  
+edges <- edges %>% 
+  left_join(nodes, by = c("Var2" = "nodo"))
+colnames(edges)[5]<-"to" 
+colnames(edges)[3]<-"weigth"
+edges <- select(edges, from, to, weigth) 
+```
+
+
+```{r}
+ #llamar al entorno
+library(igraph)
+routes_igraph <- graph_from_data_frame(d = edges, vertices = nodes, directed = TRUE) 
+plot(routes_igraph, edge.arrow.size = 0.2)
+plot(routes_igraph, layout = layout_with_graphopt, edge.arrow.size = 0.2)
+
+
+plot(routes_igraph, layout = layout_with_graphopt, 
+     edge.arrow.size = 0.2,
+     vertex.label = V(routes_igraph)$nodo,
+     vertex.label.dist = 1.5,      
+     vertex.label.cex = 0.7)
+```
+#forma de graficar
+```{r}
+install.packages("ggraph")
+library(ggraph)
+ggraph(routes_tidy, layout = "graphopt") + 
+  geom_node_point() +
+  geom_edge_link(aes(width = weigth), alpha = 0.8) + 
+  scale_edge_width(range = c(0.2, 2)) +
+  geom_node_text(aes(label = nodo), repel = TRUE) +
+  labs(edge_width = "Opcion 1") +
+  theme_graph()
+```
+
+
+#Interpretación
+La densidad en las aristas de nuestro sistema de redes, nos permite analizar como se comportan las poblaciones , en el centro , las especies tienen mayor frecuencia en sus interacciones y las más alejadas tienen poca participación en el sistema.
+Bajo ese contexto, podemos definir a los nodos como las especies las cuales estan relacionadas por cada línea. Asimismo, la posición de los nodos nos demuestra a los más conectados (entre más juntos mayor conexión).

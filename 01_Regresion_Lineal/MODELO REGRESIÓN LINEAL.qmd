@@ -1,0 +1,128 @@
+---
+title: "Modelo de regresión lineal"
+author: "David HO"
+format: html
+editor: visual
+---
+
+## Quarto
+
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+
+## Running Code
+
+When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+
+```{r}
+1 + 1
+```
+
+You can add options to executable code like this
+
+```{r}
+#| echo: false
+2 * 2
+```
+
+The `echo: false` option disables the printing of code (only output is displayed).
+
+Vamos a generar numeros aleatorios y con la función set.seed vamos a controlar que sean los mismos cada que abramos el documento.
+
+`{set.seed(123)} x <- rnorm(100)`
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+`{set.seed(123)} x`
+
+```{r}
+s
+```
+
+`{<- rnorm(100)} e <- rnorm(100, mean = 0, sd = 1) y <- 2 + 1.5*x + e plot(x, y)`
+
+```{e <- rnorm(100, mean = 0, sd = 1)}
+y <- 2 + 1.5*x + e
+plot(x, y)
+```
+
+```{r}
+set.seed(123)
+x <- rnorm(100)
+e <- rnorm(100, mean = 0, sd = 1)
+y <- 2 + 1.5*x + e
+plot(x, y)
+```
+
+```{r}
+set.seed(123)
+x <- rnorm(100)
+e <- rnorm(100, mean = , sd = 1)
+y <- 2 + 1.5*x + e
+plot(x, y)
+```
+
+```{r}
+datos <- data.frame(x, y)
+reg.simple <- lm(y ~ x, data = datos)
+summary(reg.simple)
+```
+
+```{r}
+# Pendiente
+cov(x, y)/var(x)
+```
+
+```{r}
+summary(reg.simple)$coeff
+```
+
+```{r}
+library(palmerpenguins)
+```
+
+```{r}
+install.packages("palmerpenguins")
+```
+
+```{r}
+library(palmerpenguins)
+```
+
+Vamos a trabajar con una base de datos del paquete
+
+```{r}
+str(penguins)
+```
+
+```{r}
+str(penguins)
+```
+
+```{r}
+Ad <- subset(penguins, species == "Adelie")
+pairs(Ad[, 3:6], pch = 19, col = "blue", lower.panel = NULL)
+```
+
+```{r}
+pairs(penguins[, 3:6], pch = 19, col = c("red", "orange", "blue")[penguins$species], lower.panel = NULL)
+```
+
+```{r}
+install.packages("psych")
+```
+
+```{r}
+library(psych)
+pairs.panels(Ad[, 3:6], method = "pearson",
+density = FALSE,  ellipses = FALSE,lm = TRUE )
+```
+
+En este grafico podemos observar la correlación del grafico
+
+Veamos el sumary
